@@ -6,7 +6,7 @@ name: model-review-board
 
 services:
   db:
-    image: postgres:17
+    image: postgres:17@sha256:2c8b5bd9fc09bfde001dd6a6f7cd19294a20be098d555b64c945a1de8a233a49
     restart: unless-stopped
     environment:
       POSTGRES_USER: model_reviews
@@ -24,11 +24,17 @@ services:
     build: .
     image: ${REGISTRY:-localhost:5000}/model-review-board:${TAG:-1.0}
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 200
+    mem_limit: 512m
     environment:
       DATABASE_URL: postgresql://model_reviews:model_reviews@db:5432/model_reviews
       SECRET_KEY: ${SECRET_KEY:-local-docker-secret-change-me}
     ports:
-      - "5050:8000"
+      - "127.0.0.1:5050:8000"
     depends_on:
       db:
         condition: service_healthy
