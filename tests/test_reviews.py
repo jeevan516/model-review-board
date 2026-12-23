@@ -8,7 +8,6 @@ from app.models import Review
 
 from .conftest import VALID_FORM
 
-
 # Dashboard
 
 

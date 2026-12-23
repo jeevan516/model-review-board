@@ -1,6 +1,14 @@
 """Routes for the dashboard, review forms and health check."""
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from sqlalchemy import func, or_, text
 from sqlalchemy.exc import SQLAlchemyError
 

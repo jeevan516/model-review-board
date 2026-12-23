@@ -1,7 +1,20 @@
 import pytest
+from flask.testing import FlaskClient
 
 from app import create_app, db
 from app.models import Review
+from app.security import CSRF_FIELD
+
+
+class CsrfClient(FlaskClient):
+    """Test client that sends the session's CSRF token with every form POST, like the real forms do."""
+
+    def post(self, *args, **kwargs):
+        with self.session_transaction() as sess:
+            token = sess.setdefault("_csrf", "test-csrf-token")
+        data = dict(kwargs.pop("data", None) or {})
+        data.setdefault(CSRF_FIELD, token)
+        return super().post(*args, data=data, **kwargs)
 
 
 @pytest.fixture()
@@ -22,7 +35,14 @@ def app():
 
 @pytest.fixture()
 def client(app):
+    app.test_client_class = CsrfClient
     return app.test_client()
+
+
+@pytest.fixture()
+def raw_client(app):
+    """A client that sends no CSRF token, to check the protection itself."""
+    return FlaskClient(app, app.response_class, use_cookies=True)
 
 
 @pytest.fixture()
