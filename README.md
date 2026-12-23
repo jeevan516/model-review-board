@@ -25,7 +25,7 @@ Plain `python -m venv .venv` and `pip install -r requirements-dev.txt` work too.
 pytest
 ```
 
-The tests cover the dashboard, validation, editing, deletion and the health check, using an in-memory SQLite database.
+The tests cover the dashboard, validation, editing, deletion, the health check, CSRF protection and the security headers, using an in-memory SQLite database.
 
 ## Routes
 
@@ -47,6 +47,27 @@ The tests cover the dashboard, validation, editing, deletion and the health chec
 | `SECRET_KEY` | development-only value | Signs flash messages. Render generates a random value. |
 
 `.env`, `instance/` and `*.db` files are git-ignored.
+
+## Security
+
+- Every form POST (create, edit, delete) carries a CSRF token kept in the signed session cookie
+  (`app/security.py`); a request without the right token gets `400` and changes nothing. The session cookie is
+  `SameSite=Lax`.
+- Every response sends a Content-Security-Policy (scripts from this site only, fonts from Google Fonts),
+  `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: same-origin`.
+- Form input is validated in `app/validation.py` (required fields, lengths, confidence 0-1, known decisions);
+  queries go through SQLAlchemy with bound parameters.
+- `SECRET_KEY` must be a long random value outside local development (Render generates one).
+
+## Adding an integration
+
+- **A model or pipeline that submits predictions**: add a JSON route next to the HTML ones in `app/routes.py`
+  that reuses `validate_review()` and returns the created review; protect it with a token from the environment
+  (not the CSRF form token) and exempt only that route from `check_csrf`.
+- **Notifying another department when a review is decided**: call a small notifier from `edit_review()` after
+  the commit; read its URL or key from the environment and list the name in `.env.example`.
+- **Another database**: anything SQLAlchemy supports works through `DATABASE_URL`; `database_url()` in
+  `app/__init__.py` is the one place that rewrites URL schemes.
 
 ## Deploy to Render
 

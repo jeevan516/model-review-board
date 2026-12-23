@@ -46,7 +46,9 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     from . import models  # noqa: F401  (registers the Review table)
     from .routes import bp
+    from .security import init_security
 
+    init_security(app)
     app.register_blueprint(bp)
     register_commands(app)
     return app

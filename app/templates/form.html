@@ -30,6 +30,7 @@
 
 <form method="post" class="jd-card review-form" novalidate
       action="{{ url_for('reviews.edit_review', review_id=review.id) if editing else url_for('reviews.create_review') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
   <fieldset>
     <legend>Prediction</legend>

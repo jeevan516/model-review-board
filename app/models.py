@@ -1,6 +1,6 @@
 """Database model for a single prediction review."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from . import db
 
@@ -8,7 +8,7 @@ DECISIONS = ("pending", "approved", "rejected")
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class Review(db.Model):

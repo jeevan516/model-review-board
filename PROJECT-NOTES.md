@@ -1,6 +1,6 @@
 # Model Review Board: project notes
 
-_Last updated: 22 Dec 2026_
+_Last updated: 23 Dec 2026_
 
 ## Project
 **Model Review Board.** A small Flask web app where an ML team reviews model predictions
@@ -39,9 +39,13 @@ SQLite locally, PostgreSQL in production.
 
 ## Future engineering
 - Reviewer login (single sign-on) so only the review team can read or change reviews.
-- CSRF protection on every POST form.
+- ~~CSRF protection on every POST form~~ done 23 Dec 2026 (`app/security.py`, plus CSP and security headers).
 - Database migrations (Alembic) instead of `create_all()`.
 - CI on every pull request; move off the free Render database before it expires (26 Nov 2026).
+- Integrations (README "Adding an integration"): a token-protected JSON endpoint so a model pipeline (e.g. the
+  MLflow/serving projects) can submit predictions for review, a webhook or Slack/Teams message when a review is
+  decided, and an export of decided reviews as labelled data for retraining.
+- `SESSION_COOKIE_SECURE=True` behind HTTPS on Render; pytest 9.0.3 (dev only) fixes CVE-2025-71176.
 
 ## Update log
 - 27 Oct 2026: deployed to Render, persistence and log evidence recorded.
@@ -50,3 +54,4 @@ SQLite locally, PostgreSQL in production.
 - 22 Nov 2026: UI restyled onto the JD design system (jd.css, light/dark, motion); 29 / 29 tests pass; branch `ui/jd-design-system`.
 - 23 Nov 2026: UI given the JD v1.1 accent layer (aurora hero with a clearer description, APIs & cloud violet on cards); 29 / 29 tests pass; branch `ui/jd-design-system`.
 - 22 Dec 2026: changes since the last notes update: Pin base images by digest, harden web container, bind port to localhost, tighter .dockerignore; Remove per-project slide deck — the deck now lives in ~/Projects/pptx/decks/ (path updated).
+- 23 Dec 2026: cleanup — security checks, duplicate code, CSRF tokens on all POST forms, CSP and security headers, SameSite=Lax session cookie, Flask 3.1.3 and python-dotenv 1.2.2 (advisories fixed), 7 new security tests (36 / 36 pass), README security and integration sections.
