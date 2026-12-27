@@ -11,29 +11,59 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='jd.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='jd-pro.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {# Applies the saved theme before first paint (CSP allows same-origin scripts only, so it is a file). #}
+  <script src="{{ url_for('static', filename='theme-init.js') }}"></script>
+  <script src="{{ url_for('static', filename='jd-pro.js') }}" defer></script>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
-<body class="jd jd-cat--api">
+<body class="jd pro jd-cat--api">
   <a class="jd-skip" href="#main">Skip to content</a>
 
-  <header class="jd-topbar site-header">
-    <div class="header-inner">
-      <a class="jd-brand brand" href="{{ url_for('reviews.dashboard') }}">
-        <img src="{{ url_for('static', filename='logo.svg') }}" alt="" width="32" height="32">
-        <span>
-          <span class="brand-name">Model Review Board</span>
-          <span class="brand-tag">Human review for model predictions</span>
-        </span>
-      </a>
-      <a class="jd-btn jd-btn--primary" href="{{ url_for('reviews.create_review') }}">{{ icon("plus", 16) }}New review</a>
+  <header class="band jd-band--aurora pro-hero site-header{% block hero_class %}{% endblock %}">
+    <div class="pro-hero__mesh" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="pro-hero__grid" aria-hidden="true"></div>
+    <div class="pro-hero__stars" aria-hidden="true"></div>
+
+    <div class="jd-container">
+      <div class="pro-topbar pro-reveal">
+        <a class="jd-brand brand pro-brand" href="{{ url_for('reviews.dashboard') }}">
+          <span class="pro-brand__mark brand-mark"><img src="{{ url_for('static', filename='logo.svg') }}" alt="" width="32" height="32"></span>
+          <span class="brand-text">
+            <span class="brand-name pro-brand__name">Model Review Board</span>
+            <span class="brand-tag">Human review for model predictions</span>
+          </span>
+        </a>
+        <div class="pro-topbar__actions">
+          <details class="pro-status" id="health">
+            <summary class="pro-status__pill" title="System health">
+              <span class="dot" data-state="wait" aria-hidden="true"></span>
+              <span class="pro-status__label" id="health-label" aria-live="polite">Checking…</span>
+              {{ icon("chevron-down", 14, "pro-i pro-status__chev") }}
+            </summary>
+            <div class="pro-status__pop">
+              <p class="pro-status__title">{{ icon("heart", 14, "pro-i") }}System health</p>
+              <dl class="pro-status__rows" id="health-rows"></dl>
+              <p class="pro-status__raw"><a href="{{ url_for('reviews.health') }}">{{ url_for('reviews.health') }}</a> · <span id="health-text">Checking…</span></p>
+            </div>
+          </details>
+          <button class="pro-theme-toggle" type="button" aria-label="Switch light or dark theme" data-pro-theme="mrb-theme">
+            {{ icon("sun", 19, "pro-i pro-theme-toggle__sun") }}
+            {{ icon("moon", 19, "pro-i pro-theme-toggle__moon") }}
+          </button>
+          <a class="jd-btn jd-btn--primary pro-btn new-review" href="{{ url_for('reviews.create_review') }}">{{ icon("plus", 16, "pro-i") }}New review</a>
+        </div>
+      </div>
+
+      {% block hero %}{% endblock %}
     </div>
   </header>
 
-  <main id="main" class="jd-container" tabindex="-1">
+  <main id="main" class="jd-container mrb-main" tabindex="-1">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
-        <p class="jd-alert jd-alert--{{ 'success' if category == 'success' else 'danger' }} flash" role="status">
+        <p class="jd-alert jd-alert--{{ 'success' if category == 'success' else 'danger' }} flash pro-reveal" role="status">
           {{ icon("approved" if category == "success" else "warning", 18) }}<span>{{ message }}</span>
         </p>
       {% endfor %}
@@ -42,6 +72,10 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="site-footer">Model Review Board · <a href="{{ url_for('reviews.health') }}">System health</a></footer>
+  <footer class="jd-container site-footer pro-foot">
+    <span class="pro-foot__brand"><span class="pro-brand__mark pro-brand__mark--sm" aria-hidden="true">{{ icon("shield", 14, "pro-i") }}</span><span>Model Review Board</span></span>
+    <span class="pro-foot__sep" aria-hidden="true"> · </span>
+    <span class="pro-foot__links"><a href="{{ url_for('reviews.health') }}">{{ icon("activity", 14, "pro-i") }}System health</a></span>
+  </footer>
 </body>
 </html>

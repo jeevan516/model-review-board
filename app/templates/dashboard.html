@@ -1,46 +1,89 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon, status_badge, confidence_meter, avatar %}
 
-{% block content %}
-<div class="page-head hero jd-band--aurora">
-  <div>
-    <p class="hero-cat"><span class="jd-dot" aria-hidden="true"></span>APIs &amp; cloud · review queue</p>
-    <h1>Model <span class="jd-text-aurora">reviews</span></h1>
-    <p class="lead">An ML team checks each model prediction here before another department uses it: the case, the predicted label and its confidence, then a reviewer approves or rejects it with notes.</p>
-    <p class="lead-2">Flask app with one relational table: SQLite locally, PostgreSQL on Render and in Docker.</p>
+{% block hero %}
+{% set decided_pct = ((totals.approved + totals.rejected) / totals.total * 100) if totals.total else 0 %}
+<div class="band__inner pro-hero__body page-head hero">
+  <div class="pro-hero__copy">
+    <p class="hero-cat jd-eyebrow pro-eyebrow pro-reveal pro-d1"><span class="jd-dot pro-eyebrow__dot" aria-hidden="true"></span>APIs &amp; cloud · review queue</p>
+    <h1 class="pro-reveal pro-d2">Model <span class="jd-text-aurora">reviews</span></h1>
+    <p class="lead band__lede pro-reveal pro-d3">An ML team checks each model prediction here before another department uses it: the case, the predicted label and its confidence, then a reviewer approves or rejects it with notes.</p>
+    <p class="lead-2 pro-reveal pro-d3">Flask app with one relational table: SQLite locally, PostgreSQL on Render and in Docker.</p>
+    <div class="hero-actions pro-reveal pro-d4">
+      <ul class="pro-pillars" aria-label="Review flow">
+        <li>{{ icon("cpu", 16, "pro-i") }}Prediction</li>
+        <li>{{ icon("gauge", 16, "pro-i") }}Confidence</li>
+        <li>{{ icon("clipboard", 16, "pro-i") }}Decision</li>
+        <li>{{ icon("notes", 16, "pro-i") }}Notes</li>
+      </ul>
+      {% if totals.pending %}
+      <a class="jd-btn jd-btn--secondary hero-pending" href="{{ url_for('reviews.dashboard', status='pending') }}">
+        {{ icon("pending", 16, "pro-i") }}{{ totals.pending }} waiting for a decision</a>
+      {% endif %}
+    </div>
   </div>
-  {% if totals.pending %}
-  <a class="jd-btn jd-btn--secondary" href="{{ url_for('reviews.dashboard', status='pending') }}">
-    {{ icon("pending", 16) }}{{ totals.pending }} waiting for a decision</a>
-  {% endif %}
+  {# Hero graphic: the real decision split as an animated ring inside orbiting review rings. #}
+  <div class="pro-orbit review-orbit pro-reveal pro-d3" aria-hidden="true">
+    <span class="pro-orbit__ring pro-orbit__ring--1"></span>
+    <span class="pro-orbit__ring pro-orbit__ring--2"></span>
+    <span class="pro-orbit__ring pro-orbit__ring--3"></span>
+    <svg class="donut" viewBox="0 0 42 42">
+      <circle class="donut__track" cx="21" cy="21" r="15.915"/>
+      {% set ns = namespace(offset=25) %}
+      {% for decision in ("approved", "rejected", "pending") if totals[decision] %}
+      {% set pct = totals[decision] / totals.total * 100 %}
+      <circle class="donut__seg" data-status="{{ decision }}" cx="21" cy="21" r="15.915"
+              style="--p: {{ '%.2f'|format(pct) }}; --i: {{ loop.index0 }}" stroke-dashoffset="{{ '%.2f'|format(ns.offset) }}"/>
+      {% set ns.offset = ns.offset - pct %}
+      {% endfor %}
+    </svg>
+    <span class="donut__center">
+      {% if totals.total %}
+      <span class="donut__value" data-count>{{ "%.0f"|format(decided_pct) }}%</span>
+      <span class="donut__label">decided</span>
+      {% else %}
+      <span class="donut__icon">{{ icon("shield", 34, "pro-i") }}</span>
+      {% endif %}
+    </span>
+    <span class="orbit-chip orbit-chip--1" data-status="approved">{{ icon("approved", 14, "pro-i") }}Approved</span>
+    <span class="orbit-chip orbit-chip--2" data-status="pending">{{ icon("pending", 14, "pro-i") }}Pending</span>
+    <span class="orbit-chip orbit-chip--3" data-status="rejected">{{ icon("rejected", 14, "pro-i") }}Rejected</span>
+  </div>
 </div>
+{% endblock %}
 
+{% block content %}
 <section class="stats" aria-label="Status totals">
-  <div class="jd-card jd-card--interactive jd-stat stat" data-status="total">
+  <div class="jd-card jd-card--interactive jd-stat stat pro-card pro-reveal pro-d4" data-status="total">
     <span class="stat-top">
-      <span class="stat-icon">{{ icon("total", 18) }}</span>
+      <span class="stat-icon pro-icon">{{ icon("total", 20) }}</span>
       <span class="jd-stat__label">Total reviews</span>
     </span>
     <span class="jd-stat__value" id="total-total">{{ totals.total }}</span>
     <span class="jd-stat__note">in the queue</span>
+    <span class="pro-meter pro-meter--amber" aria-hidden="true"><span style="--v: {{ 1 if totals.total else 0 }}"></span></span>
   </div>
   {% for decision in ("pending", "approved", "rejected") %}
-  <div class="jd-card jd-card--interactive jd-stat stat" data-status="{{ decision }}">
+  <div class="jd-card jd-card--interactive jd-stat stat pro-card pro-reveal pro-d{{ loop.index + 4 }}" data-status="{{ decision }}">
     <span class="stat-top">
-      <span class="stat-icon">{{ icon(decision, 18) }}</span>
+      <span class="stat-icon pro-icon">{{ icon(decision, 20) }}</span>
       <span class="jd-stat__label">{{ decision|capitalize }}</span>
     </span>
     <span class="jd-stat__value" id="total-{{ decision }}">{{ totals[decision] }}</span>
     <span class="jd-stat__note">{% if totals.total %}{{ "%.0f"|format(totals[decision] / totals.total * 100) }}% of all reviews{% else %}no reviews yet{% endif %}</span>
+    <span class="pro-meter stat-meter" aria-hidden="true"><span style="--v: {{ '%.3f'|format(totals[decision] / totals.total) if totals.total else 0 }}"></span></span>
   </div>
   {% endfor %}
 </section>
 
 {% if totals.total %}
-<section class="jd-card distribution" aria-labelledby="distribution-title">
+<section class="jd-card distribution pro-card pro-card--accent pro-reveal pro-d8" aria-labelledby="distribution-title">
   <div class="card-head">
-    <h2 id="distribution-title">Decision progress</h2>
-    <span class="jd-subtle">{{ "%.0f"|format((totals.approved + totals.rejected) / totals.total * 100) }}% decided</span>
+    <div class="pro-card__head">
+      <span class="pro-icon pro-icon--teal">{{ icon("chart", 20, "pro-i") }}</span>
+      <h2 id="distribution-title">Decision progress</h2>
+    </div>
+    <span class="jd-subtle decided-pill">{{ "%.0f"|format((totals.approved + totals.rejected) / totals.total * 100) }}% decided</span>
   </div>
   <div class="stack" role="img"
        aria-label="{% for d in ('pending', 'approved', 'rejected') %}{{ totals[d] }} {{ d }}{{ ', ' if not loop.last }}{% endfor %}">
@@ -59,25 +102,36 @@
     </li>
     {% endfor %}
   </ul>
+  {% if reviews|length > 1 %}
+  {# Confidence of the reviews listed below, oldest to newest: a small trend line drawn by app.js. #}
+  <div class="pro-chart conf-trend">
+    <div class="pro-chart__head">
+      <span class="pro-chart__title">Confidence of listed reviews, oldest to newest</span>
+      <span class="jd-subtle conf-range">{{ "%.2f"|format(reviews|map(attribute="confidence")|min) }} – {{ "%.2f"|format(reviews|map(attribute="confidence")|max) }}</span>
+    </div>
+    <div class="conf-trend__spark" data-spark="{{ reviews|reverse|map(attribute='confidence')|join(',') }}"></div>
+  </div>
+  {% endif %}
 </section>
 {% endif %}
 
-<section class="list-section" aria-labelledby="list-title">
+<section class="list-section pro-reveal pro-d8" aria-labelledby="list-title">
   <h2 id="list-title" class="jd-visually-hidden">Review list</h2>
   <div class="toolbar">
-    <nav class="jd-tabs filter-tabs" aria-label="Filter by decision">
-      <a class="jd-tab" href="{{ url_for('reviews.dashboard', q=q or none) }}" {% if not status %}aria-current="page"{% endif %}>
-        All <span class="tab-count">{{ totals.total }}</span></a>
+    <nav class="jd-tabs filter-tabs pro-tabs" aria-label="Filter by decision">
+      <span class="pro-tabs__ink filter-ink" aria-hidden="true"></span>
+      <a class="jd-tab pro-tab" href="{{ url_for('reviews.dashboard', q=q or none) }}" {% if not status %}aria-current="page"{% endif %}>
+        {{ icon("total", 16, "pro-i") }}All <span class="tab-count">{{ totals.total }}</span></a>
       {% for decision in ("pending", "approved", "rejected") %}
-      <a class="jd-tab" href="{{ url_for('reviews.dashboard', status=decision, q=q or none) }}" {% if status == decision %}aria-current="page"{% endif %}>
-        {{ decision|capitalize }} <span class="tab-count">{{ totals[decision] }}</span></a>
+      <a class="jd-tab pro-tab" href="{{ url_for('reviews.dashboard', status=decision, q=q or none) }}" {% if status == decision %}aria-current="page"{% endif %}>
+        {{ icon(decision, 16, "pro-i") }}{{ decision|capitalize }} <span class="tab-count">{{ totals[decision] }}</span></a>
       {% endfor %}
     </nav>
     <form class="search" method="get" action="{{ url_for('reviews.dashboard') }}" role="search">
       {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
       <label for="q" class="jd-visually-hidden">Search reviews</label>
       {{ icon("search", 16, "search-icon") }}
-      <input id="q" name="q" type="search" class="jd-input" value="{{ q }}" placeholder="Search name, job or skill">
+      <input id="q" name="q" type="search" class="jd-input pro-input" value="{{ q }}" placeholder="Search name, job or skill">
       {% if q %}
       <a class="search-clear" href="{{ url_for('reviews.dashboard', status=status) }}" title="Clear search">
         {{ icon("close", 14) }}<span class="jd-visually-hidden">Clear search</span></a>
@@ -89,7 +143,7 @@
   {% endif %}
 
   {% if reviews %}
-  <div class="jd-table-wrap">
+  <div class="jd-table-wrap pro-card-table">
     <table class="jd-table review-table">
       <thead>
         <tr>
@@ -103,7 +157,7 @@
       </thead>
       <tbody>
         {% for review in reviews %}
-        <tr>
+        <tr class="pro-row-in" style="--row: {{ [loop.index0, 12]|min }}">
           <td>
             <div class="case-cell">
               {{ avatar(review.case_reference) }}
@@ -129,19 +183,19 @@
     </table>
   </div>
   {% elif q %}
-  <div class="jd-empty">
+  <div class="jd-empty pro-empty">
     <p class="empty-title">No reviews match “{{ q }}”</p>
     <p class="jd-muted">Try a different name, job or skill.</p>
     <a href="{{ url_for('reviews.dashboard', status=status) }}">Clear search</a>
   </div>
   {% elif status %}
-  <div class="jd-empty">
+  <div class="jd-empty pro-empty">
     <p class="empty-title">No {{ status }} reviews</p>
     <p class="jd-muted">Nothing has this decision right now.</p>
     <a href="{{ url_for('reviews.dashboard') }}">Show all reviews</a>
   </div>
   {% else %}
-  <div class="jd-empty">
+  <div class="jd-empty pro-empty">
     <svg class="empty-art" width="160" height="120" viewBox="0 0 160 120" aria-hidden="true">
       <rect x="38" y="14" width="84" height="100" rx="10" class="art-paper"/>
       <rect x="62" y="6" width="36" height="16" rx="5" class="art-clip"/>
@@ -156,7 +210,7 @@
     </svg>
     <p class="empty-title">No reviews yet</p>
     <p class="jd-muted">Add the first model prediction to start the review queue.</p>
-    <a class="jd-btn jd-btn--primary" href="{{ url_for('reviews.create_review') }}">{{ icon("plus", 16) }}Create the first review</a>
+    <a class="jd-btn jd-btn--primary pro-btn" href="{{ url_for('reviews.create_review') }}">{{ icon("plus", 16, "pro-i") }}Create the first review</a>
   </div>
   {% endif %}
 </section>
