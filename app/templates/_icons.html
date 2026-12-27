@@ -28,6 +28,30 @@
     <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
   {%- elif name == "close" -%}
     <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+  {%- elif name == "shield" -%}
+    <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/>
+  {%- elif name == "sun" -%}
+    <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+  {%- elif name == "moon" -%}
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+  {%- elif name == "chevron-down" -%}
+    <path d="m6 9 6 6 6-6"/>
+  {%- elif name == "heart" -%}
+    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>
+  {%- elif name == "activity" -%}
+    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+  {%- elif name == "chart" -%}
+    <path d="M3 20h18"/><path d="M6 16v-5"/><path d="M11 16V6"/><path d="M16 16v-8"/><path d="M21 16v-3"/>
+  {%- elif name == "cpu" -%}
+    <rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>
+  {%- elif name == "clipboard" -%}
+    <rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>
+  {%- elif name == "gauge" -%}
+    <path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>
+  {%- elif name == "calendar" -%}
+    <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+  {%- elif name == "database" -%}
+    <ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
   {%- endif -%}
 </svg>
 {%- endmacro %}
@@ -46,7 +70,7 @@
 {# Thin horizontal meter for a 0-1 confidence value. #}
 {% macro confidence_meter(value, wide=false) -%}
 <span class="meter{{ ' meter-wide' if wide }}" role="img" aria-label="Confidence {{ '%.0f'|format(value * 100) }} percent">
-  <span class="meter-track"><span class="meter-fill" style="width: {{ '%.1f'|format(value * 100) }}%"></span></span>
-  <span class="meter-value">{{ "%.2f"|format(value) }}</span>
+  <span class="meter-track"><span class="meter-fill" data-level="{{ 'high' if value >= 0.8 else ('mid' if value >= 0.6 else 'low') }}" style="width: {{ '%.1f'|format(value * 100) }}%"></span></span>
+  <span class="meter-value" data-count>{{ "%.2f"|format(value) }}</span>
 </span>
 {%- endmacro %}

@@ -3,26 +3,47 @@
 
 {% block title %}{{ review.case_reference }} · Model Review Board{% endblock %}
 
-{% block content %}
-<a class="back-link" href="{{ url_for('reviews.dashboard') }}">{{ icon("back", 16) }}Back to all reviews</a>
-
-<div class="page-head">
-  <div class="title-with-avatar">
-    {{ avatar(review.case_reference, large=true) }}
-    <div>
-      <p class="jd-eyebrow">Case</p>
-      <h1>{{ review.case_reference }} {{ status_badge(review.decision) }}</h1>
+{% block hero %}
+<div class="band__inner pro-hero__body detail-hero">
+  <div class="pro-hero__copy">
+    <a class="back-link pro-reveal pro-d1" href="{{ url_for('reviews.dashboard') }}">{{ icon("back", 16) }}Back to all reviews</a>
+    <div class="page-head">
+      <div class="title-with-avatar pro-reveal pro-d2">
+        {{ avatar(review.case_reference, large=true) }}
+        <div>
+          <p class="jd-eyebrow pro-eyebrow"><span class="pro-eyebrow__dot" aria-hidden="true"></span>Case</p>
+          <h1>{{ review.case_reference }} {{ status_badge(review.decision) }}</h1>
+        </div>
+      </div>
+      <div class="head-actions pro-reveal pro-d3">
+        <a class="jd-btn jd-btn--primary pro-btn" href="{{ url_for('reviews.edit_review', review_id=review.id) }}">{{ icon("edit", 16, "pro-i") }}Edit decision</a>
+        <a class="jd-btn jd-btn--secondary danger-text hero-ghost" href="{{ url_for('reviews.confirm_delete', review_id=review.id) }}">{{ icon("trash", 16) }}Delete</a>
+      </div>
     </div>
   </div>
-  <div class="head-actions">
-    <a class="jd-btn jd-btn--primary" href="{{ url_for('reviews.edit_review', review_id=review.id) }}">{{ icon("edit", 16) }}Edit decision</a>
-    <a class="jd-btn jd-btn--secondary danger-text" href="{{ url_for('reviews.confirm_delete', review_id=review.id) }}">{{ icon("trash", 16) }}Delete</a>
+  {# Hero graphic: the prediction's confidence as an animated gauge ring. #}
+  <div class="pro-orbit review-orbit review-orbit--gauge pro-reveal pro-d3" aria-hidden="true">
+    <span class="pro-orbit__ring pro-orbit__ring--1"></span>
+    <span class="pro-orbit__ring pro-orbit__ring--2"></span>
+    <svg class="donut" viewBox="0 0 42 42">
+      <circle class="donut__track" cx="21" cy="21" r="15.915"/>
+      <circle class="donut__seg donut__seg--gauge" cx="21" cy="21" r="15.915" style="--p: {{ '%.2f'|format(review.confidence * 100) }}; --i: 0" stroke-dashoffset="25"/>
+    </svg>
+    <span class="donut__center">
+      <span class="donut__value" data-count>{{ "%.2f"|format(review.confidence) }}</span>
+      <span class="donut__label">confidence</span>
+    </span>
   </div>
 </div>
+{% endblock %}
 
+{% block content %}
 <div class="detail-grid">
-  <section class="jd-card">
-    <h2 class="jd-card__title">Model output</h2>
+  <section class="jd-card pro-card pro-card--accent pro-reveal pro-d4">
+    <div class="pro-card__head">
+      <span class="pro-icon">{{ icon("cpu", 20, "pro-i") }}</span>
+      <h2 class="jd-card__title">Model output</h2>
+    </div>
     <dl class="details">
       <dt>Prediction</dt>
       <dd class="big">{{ review.prediction }}</dd>
@@ -35,8 +56,11 @@
     </dl>
   </section>
 
-  <section class="jd-card">
-    <h2 class="jd-card__title">Review</h2>
+  <section class="jd-card pro-card pro-reveal pro-d5">
+    <div class="pro-card__head">
+      <span class="pro-icon pro-icon--teal">{{ icon("clipboard", 20, "pro-i") }}</span>
+      <h2 class="jd-card__title">Review</h2>
+    </div>
     <dl class="details">
       <dt>Decision</dt>
       <dd>{{ status_badge(review.decision) }}</dd>
@@ -50,8 +74,11 @@
   </section>
 </div>
 
-<section class="jd-card notes-card">
-  <h2 class="jd-card__title">{{ icon("notes", 18) }}Reviewer notes</h2>
+<section class="jd-card notes-card pro-card pro-reveal pro-d6">
+  <div class="pro-card__head">
+    <span class="pro-icon pro-icon--info">{{ icon("notes", 20, "pro-i") }}</span>
+    <h2 class="jd-card__title">Reviewer notes</h2>
+  </div>
   {% if review.notes %}
   <blockquote class="notes">{{ review.notes }}</blockquote>
   {% else %}
