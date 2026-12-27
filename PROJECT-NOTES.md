@@ -1,6 +1,6 @@
 # Model Review Board: project notes
 
-_Last updated: 27 Dec 2026_
+_Last updated: 28 Dec 2026_
 
 ## Project
 **Model Review Board.** A small Flask web app where an ML team reviews model predictions
@@ -57,3 +57,4 @@ SQLite locally, PostgreSQL in production.
 - 23 Dec 2026: cleanup — security checks, duplicate code, CSRF tokens on all POST forms, CSP and security headers, SameSite=Lax session cookie, Flask 3.1.3 and python-dotenv 1.2.2 (advisories fixed), 7 new security tests (36 / 36 pass), README security and integration sections.
 - 27 Dec 2026: The UI cleanup of #7 was reverted on the owner's request (too much removed, too plain); a more professional design comes next.
 - 27 Dec 2026: Professional "JD Pro" redesign (jd-pro.css/js from the Northstar pilot): navy aurora hero with an animated decision-split ring (dashboard) and confidence gauge (detail), live /health status pill with popover, light/dark icon toggle, glass cards with icon tiles and spotlight, count-up stats with meters, confidence sparkline, sliding filter ink, staggered entrances, form character counters and confidence preview; all content and features kept; 36 / 36 tests pass; branch `ui/pro-redesign`.
+- 28 Dec 2026: Screenshot slide added to the deck (3 demo reviews, 67 % decided); the screenshots live in ~/Projects/pptx/shots because this repo keeps no deck files.
