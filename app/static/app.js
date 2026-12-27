@@ -17,19 +17,3 @@
     requestAnimationFrame(step);
   });
 })();
-
-// Busy state on submit: the button shows the jd spinner (aria-busy) so a slow save
-// never looks frozen, and a double click cannot post twice.
-document.addEventListener("submit", function (event) {
-  var button = event.target.querySelector('button[type="submit"]');
-  if (!button || button.getAttribute("aria-busy") === "true") return;
-  button.setAttribute("aria-busy", "true");
-  setTimeout(function () { button.disabled = true; }, 0);
-});
-// Coming back with the Back button restores the page from cache: clear the busy state.
-window.addEventListener("pageshow", function () {
-  document.querySelectorAll('button[aria-busy="true"]').forEach(function (b) {
-    b.removeAttribute("aria-busy");
-    b.disabled = false;
-  });
-});
